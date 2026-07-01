@@ -3,9 +3,33 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-route-table-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-route-table-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom that provisions a single AWS VPC route table with tf-label naming and tagging.
 
-Terraform atom: AWS Route Table - creates a routing table for a VPC.
+## Features
+
+- Creates one `aws_route_table` attached to the VPC given by `vpc_id`.
+- [tf-label](https://github.com/PlatformStackPulse/tf-label) context: consistent `id`, tags, and `Name` derived from `namespace` / `environment` / `stage` / `name` / `attributes`.
+- `enabled` toggle — set `enabled = false` to create no resources (all outputs become `null`), enabling clean count-based composition.
+- `vpc_id` validation guards against an empty VPC id.
+- Exposes `id`, `arn`, and `enabled` outputs for downstream routing atoms (routes, associations).
+
+## Usage
+
+```hcl
+module "route_table" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-route-table-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "app"
+
+  vpc_id = "vpc-0123456789abcdef0"
+
+  tags = {
+    Team = "platform"
+  }
+}
+```
 
 ## Module Documentation
 
@@ -66,3 +90,19 @@ Terraform atom: AWS Route Table - creates a routing table for a VPC.
 | <a name="output_enabled"></a> [enabled](#output\_enabled) | Whether the module is enabled |
 | <a name="output_id"></a> [id](#output\_id) | ID of the route table |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Tests use the Terraform native test framework with a mocked AWS provider (no real AWS calls, no credentials required).
+
+```bash
+terraform init -backend=false
+
+# Unit tests (mocked provider, plan-only assertions)
+terraform test -test-directory=tests/unit
+
+# Integration tests
+terraform test -test-directory=tests/integration
+```
+
+Unit tests assert on plan-known values only — the tf-label `id` (e.g. `eg-test-thing`), planned resource count, and input pass-throughs — and verify that `enabled = false` produces zero resources with `null` outputs.
