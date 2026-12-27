@@ -23,7 +23,7 @@ Terraform atom that provisions a single AWS VPC route table with tf-label naming
 
 ```hcl
 module "route_table" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-route-table-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-route-table-aws.git?ref=v1.2.1"
 
   namespace = "eg"
   stage     = "prod"
